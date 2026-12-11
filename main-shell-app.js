@@ -216,8 +216,10 @@
     if (stats) {
       const entries = Object.entries(current.stats);
       stats.innerHTML = entries.length ? entries.map(([name, value]) => {
-        const rate = value.total ? Math.round(value.correct / value.total * 100) : 0;
-        return '<article class="card"><strong>' + esc(name) + '</strong><p>' + value.correct + '/' + value.total + '問（' + rate + '%）</p></article>';
+        const correct = Number.isSafeInteger(Number(value && value.correct)) && Number(value.correct) >= 0 ? Number(value.correct) : 0;
+        const total = Number.isSafeInteger(Number(value && value.total)) && Number(value.total) >= 0 ? Number(value.total) : 0;
+        const rate = total ? Math.max(0, Math.min(100, Math.round(correct / total * 100))) : 0;
+        return '<article class="card"><strong>' + esc(name) + '</strong><p>' + correct + '/' + total + '問（' + rate + '%）</p></article>';
       }).join('') : '<p class="empty">まだ学習記録がありません。問題を解くとここに表示されます。</p>';
     }
     updateCounters();
